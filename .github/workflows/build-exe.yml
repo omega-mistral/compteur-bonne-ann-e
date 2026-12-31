@@ -20,7 +20,7 @@ jobs:
       - name: Installer PyInstaller
         run: pip install pyinstaller
       - name: Compiler l'exe
-        run: pyinstaller --onefile --windowed --name compte_a_rebour --add-data "petit_prince.png;." compte_a_rebour.py
+        run: pyinstaller --onefile --windowed --name compte_a_rebour compte_a_rebour.py
       - name: Uploader l'exe
         uses: actions/upload-artifact@v4
         with:

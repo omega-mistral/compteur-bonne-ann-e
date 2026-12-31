@@ -40,6 +40,10 @@ class FakeCanvas(FakeWidget):
         self.next_id += 1
         return self.next_id
 
+    def create_image(self, *args, **kwargs):
+        self.next_id += 1
+        return self.next_id
+
     def delete(self, *args):
         pass
 
@@ -81,7 +85,7 @@ fake_tk.Tk = FakeTk
 fake_tk.Toplevel = FakeToplevel
 fake_tk.Label = FakeWidget
 fake_tk.Canvas = FakeCanvas
-fake_tk.PhotoImage = lambda file: object()
+fake_tk.PhotoImage = lambda **kwargs: object()
 sys.modules["tkinter"] = fake_tk
 
 import compte_a_rebour as app_module
