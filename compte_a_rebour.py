@@ -57,6 +57,13 @@ OTHER_QUOTES = [
 
 
 
+FRANCE_2027_HIGHLIGHTS = [
+    ("11 avril 2027", "1er tour de l'élection présidentielle française"),
+    ("25 avril 2027", "2nd tour de l'élection présidentielle française"),
+    ("2 août 2027", "éclipse solaire : totale hors de France, partielle visible depuis la France"),
+    ("Toute l'année 2027", "Année internationale du tourisme durable et résilient (ONU) : de belles occasions de voyager en France"),
+]
+
 KONAMI = ["Up", "Up", "Down", "Down", "Left", "Right", "Left", "Right", "b", "a"]
 
 
@@ -324,6 +331,7 @@ class CountdownApp:
         root.bind("<Configure>", self.on_resize)
         root.bind("<F11>", self.toggle_fullscreen)
         root.bind("<Escape>", self.exit_fullscreen)
+        root.bind("<F2>", lambda _event: self.show_france_2027())
         root.protocol("WM_DELETE_WINDOW", self.on_close)
 
         self.set_fullscreen(True)
@@ -558,6 +566,7 @@ class CountdownApp:
         self.set_message("« Les etoiles sont belles, a cause d'une fleur que l'on ne voit pas. » — Saint-Exupéry")
 
     def end_celebration(self):
+        celebrated_year = self.real_target.year
         self.celebrating = False
         self.fast_mode = False
         self.music.stop()
@@ -569,6 +578,8 @@ class CountdownApp:
         self.pop_token += 1
         self.canvas.config(bg=BG)
         self.count_label.place(relx=0.5, rely=0.42, anchor="center")
+        if celebrated_year == 2027:
+            self.show_france_2027()
         self.set_message(pick_quote())
 
     def trigger_verification(self):
@@ -602,7 +613,7 @@ class CountdownApp:
             self.burst(self.root.winfo_width() // 2, 200, count=60, confetti=True)
 
         char = event.char
-        if char and char.isalpha():
+        if char and char.isalnum():
             self.typed = (self.typed + char.lower())[-20:]
             if self.typed.endswith("renard"):
                 self.typed = ""
@@ -610,6 +621,32 @@ class CountdownApp:
             elif self.typed.endswith("bug"):
                 self.typed = ""
                 self.set_message("Aucun bug detecte. Le mentionner serait deja un bug.")
+            elif self.typed.endswith("2027"):
+                self.typed = ""
+                self.show_france_2027()
+
+    def show_france_2027(self):
+        popup = tk.Toplevel(self.root)
+        popup.title("2027 en France : les temps forts")
+        popup.configure(bg=BG)
+        tk.Label(
+            popup, text="2027 en France : les temps forts de l'année",
+            bg=BG, fg=ACCENT, font=("Helvetica", 16, "bold"),
+        ).pack(pady=10)
+        for date, text in FRANCE_2027_HIGHLIGHTS:
+            tk.Label(
+                popup, text=f"{date} — {text}", bg=BG, fg=FG,
+                font=("Helvetica", 12), wraplength=520, justify="left", anchor="w",
+            ).pack(pady=4, padx=20, fill="x")
+        tk.Label(
+            popup,
+            text="Source : Wikipédia, article « 2027 » — événements prévus, susceptibles d'évoluer.",
+            bg=BG, fg="#8ecae6", font=("Helvetica", 10), wraplength=520, justify="center",
+        ).pack(pady=10, padx=20)
+        tk.Button(
+            popup, text="Fermer", command=popup.destroy,
+            bg=BG, fg=FG, activebackground=ACCENT, activeforeground=BG,
+        ).pack(pady=(0, 10))
 
     def show_fox_egg(self):
         popup = tk.Toplevel(self.root)

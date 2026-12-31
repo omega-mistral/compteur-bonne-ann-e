@@ -11,6 +11,7 @@ Une petite app Python (tkinter, aucune dépendance) pour compter les secondes av
 - Compteur final excitant : gros chiffres 10 → 1 avec flashs, zoom, bips et explosions de particules, 0 affiché une seconde, puis BONNE ANNÉE et feu d'artifice
 - Vérification anti-bug en mode ultra-rapide (saute à T-6s pour tester le dernier seconde) : **bouton caché** en bas à droite **ou** touches **Haut, Bas, Haut, Bas** ; reclique ou refais la séquence pour restaurer
 - Des easter eggs partout : code Konami, et d'autres qui ne demandent qu'à être découverts
+- Liste des temps forts de **2027 en France** (source : Wikipédia, article « 2027 ») : affichée à la fin de la fête de minuit, ou ouvrable à tout moment avec **F2** ou en tapant **2027**
 
 ## Lancement
 

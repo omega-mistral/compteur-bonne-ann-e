@@ -23,6 +23,9 @@ class FakeWidget:
     def place(self, **kwargs):
         pass
 
+    def destroy(self):
+        pass
+
     def bind(self, event, handler):
         self.handlers[event] = handler
 
@@ -109,6 +112,7 @@ fake_tk = types.ModuleType("tkinter")
 fake_tk.Tk = FakeTk
 fake_tk.Toplevel = FakeToplevel
 fake_tk.Label = FakeWidget
+fake_tk.Button = FakeWidget
 fake_tk.Canvas = FakeCanvas
 fake_tk.PhotoImage = lambda **kwargs: object()
 sys.modules["tkinter"] = fake_tk
@@ -208,6 +212,11 @@ def main():
     for char in "bug":
         app.on_key(types.SimpleNamespace(keysym=char, char=char))
     assert "bug" in app.message_label.kwargs["text"]
+
+    assert app_module.FRANCE_2027_HIGHLIGHTS
+    app.show_france_2027()
+    for char in "2027":
+        app.on_key(types.SimpleNamespace(keysym=char, char=char))
 
     for _ in range(5):
         app.on_title_click(None)
