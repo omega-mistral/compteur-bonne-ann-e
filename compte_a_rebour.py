@@ -222,6 +222,8 @@ class CountdownApp:
         root.geometry("900x600")
         root.minsize(640, 480)
         root.configure(bg=BG)
+        self.fullscreen = True
+        root.attributes("-fullscreen", True)
 
         self.target = next_new_year()
         self.real_target = self.target
@@ -272,6 +274,8 @@ class CountdownApp:
 
         root.bind("<Key>", self.on_key)
         root.bind("<Configure>", self.on_resize)
+        root.bind("<F11>", self.toggle_fullscreen)
+        root.bind("<Escape>", self.exit_fullscreen)
         root.protocol("WM_DELETE_WINDOW", self.on_close)
 
         self.set_message(pick_quote())
@@ -360,6 +364,14 @@ class CountdownApp:
     def on_close(self):
         self.music.stop()
         self.root.destroy()
+
+    def toggle_fullscreen(self, _event=None):
+        self.fullscreen = not self.fullscreen
+        self.root.attributes("-fullscreen", self.fullscreen)
+
+    def exit_fullscreen(self, _event=None):
+        if self.fullscreen:
+            self.toggle_fullscreen()
 
     def tick(self):
         now = datetime.now()

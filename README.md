@@ -17,6 +17,8 @@ Une petite app Python (tkinter, aucune dépendance) pour compter les secondes av
 python compte_a_rebour.py
 ```
 
+L'app se lance en **plein écran**. `F11` bascule en fenêtré, `Échap` quitte le plein écran.
+
 Pour l'image de fond (et la popup du renard), l'app cherche `petit_prince.png` dans ton dossier **Téléchargements** (`Downloads` ou `Téléchargements`) ; si elle n'y est pas, elle cherche à côté du script. Télécharge `petit_prince.png` depuis ce repo dans tes Téléchargements pour l'avoir en fond.
 
 ## Générer un .exe Windows

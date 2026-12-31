@@ -79,6 +79,9 @@ class FakeTk(FakeWidget):
     def protocol(self, *args):
         pass
 
+    def attributes(self, *args):
+        pass
+
 
 class FakeToplevel(FakeWidget):
     def title(self, *args):
@@ -122,6 +125,14 @@ def main():
     app.make_stars()
     app.music.start()
     app.music.stop()
+    assert app.fullscreen
+    app.toggle_fullscreen()
+    assert not app.fullscreen
+    app.toggle_fullscreen()
+    assert app.fullscreen
+    app.exit_fullscreen()
+    assert not app.fullscreen
+    app.toggle_fullscreen()
 
     assert "j" in app.count_label.kwargs["text"], app.count_label.kwargs
     assert not app.celebrating
