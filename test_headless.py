@@ -1,6 +1,8 @@
 """Tests headless : faux tkinter + faux temps pour piloter l'app sans ecran."""
 
+import os
 import sys
+import tempfile
 import types
 from datetime import datetime as real_datetime, timedelta
 
@@ -176,7 +178,20 @@ def main():
         app.update_particles(0.5)
     assert len(app.particles) == 0
 
-    print("Tests headless : scenario complet OK (countdown, ultra-rapide, zero, fete, easter eggs, particules).")
+    with tempfile.TemporaryDirectory() as tmp:
+        downloads = os.path.join(tmp, "Downloads")
+        os.mkdir(downloads)
+        image_path = os.path.join(downloads, "petit_prince.png")
+        with open(image_path, "wb") as file:
+            file.write(b"png")
+        original = app_module.downloads_folder
+        app_module.downloads_folder = lambda: downloads
+        try:
+            assert app_module.prince_image_path() == image_path
+        finally:
+            app_module.downloads_folder = original
+
+    print("Tests headless : scenario complet OK (countdown, ultra-rapide, zero, fete, easter eggs, particules, image dans Telechargements).")
 
 
 if __name__ == "__main__":

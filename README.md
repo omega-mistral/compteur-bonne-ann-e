@@ -4,7 +4,7 @@ Une petite app Python (tkinter, aucune dépendance) pour compter les secondes av
 
 ## Fonctionnalités
 
-- Countdown stylé jusqu'au 1er janvier, image du Petit Prince en fond (embarquée dans le fichier), ciel étoilé qui scintille et particules de poussière d'étoiles
+- Countdown stylé jusqu'au 1er janvier, image du Petit Prince en fond (cherchée dans tes Téléchargements), ciel étoilé qui scintille et particules de poussière d'étoiles
 - Blagues de devs, citations de Saint-Exupéry, et rares citations d'autres auteurs (Hugo, Camus, Descartes, Lao Tseu, Confucius)
 - Compteur final excitant : gros chiffres 10 → 1 avec flashs, zoom, bips et explosions de particules, 0 affiché une seconde, puis BONNE ANNÉE et feu d'artifice
 - Un bouton caché (un point quasi invisible en bas à droite) pour basculer en mode ultra-rapide : saute à T-6s pour vérifier le dernier seconde sans bug, reclique pour restaurer
@@ -16,7 +16,7 @@ Une petite app Python (tkinter, aucune dépendance) pour compter les secondes av
 python compte_a_rebour.py
 ```
 
-L'app est un fichier unique : l'image du Petit Prince (fond et popup du renard) est embarquée en base64 dans `compte_a_rebour.py`, aucune ressource externe n'est nécessaire.
+Pour l'image de fond (et la popup du renard), l'app cherche `petit_prince.png` dans ton dossier **Téléchargements** (`Downloads` ou `Téléchargements`) ; si elle n'y est pas, elle cherche à côté du script. Télécharge `petit_prince.png` depuis ce repo dans tes Téléchargements pour l'avoir en fond.
 
 ## Générer un .exe Windows
 
