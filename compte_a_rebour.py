@@ -41,14 +41,25 @@ def star_points(x, y, outer, inner, rotation, points=4):
     return coords
 
 EXUPERY_QUOTES = [
-    "Les gens n'ont plus le temps de rien kennen.",
+    "On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.",
+    "Tu deviens responsable pour toujours de ce que tu as apprivoisé.",
+    "La perfection est atteinte, non pas quand il n'y a plus rien à ajouter, mais quand il n'y a plus rien à retirer.",
+    "Si tu m'apprivoises, nous aurons besoin l'un de l'autre.",
+    "Les étoiles sont belles, à cause d'une fleur que l'on ne voit pas.",
+    "Il faut exiger de chacun ce que chacun peut donner.",
+    "Les gens n'ont plus le temps de rien connaître.",
+    "Il est plus difficile de juger soi-même que de juger les autres.",
+    "Dans le désert, ce qui embellit le désert, c'est qu'il cache un puits quelque part.",
     "Il faut beaucoup de patience pour les chiffres.",
     "Les grandes personnes aiment les chiffres.",
+    "Les grandes personnes sont décidément très bizarres.",
+    "On ne connaît que les choses que l'on apprivoise.",
+    "L'eau peut être bonne pour le corps. C'est la parole qui est bonne pour l'âme.",
+    "Aimer, ce n'est pas se regarder l'un l'autre, c'est regarder ensemble dans la même direction.",
 ]
 
 OTHER_QUOTES = [
     ("Le temps guérit toutes les blessures.", "Proverbe"),
-    ("Le temps, c'est de l'argent.", "Proverbe"),
     ("Qui vivra verra.", "Proverbe"),
     ("Le temps n'attend pas.", "Proverbe"),
     ("Le temps est un grand maître, dit-on ; le malheur est qu'il tue ses élèves.", "Hector Berlioz"),
@@ -112,11 +123,21 @@ def final_seconds(delta):
     return math.ceil(delta.total_seconds())
 
 
+_quote_bag = []
+
+
+def all_quotes():
+    quotes = [f"« {quote} » — Saint-Exupéry" for quote in EXUPERY_QUOTES]
+    quotes += [f"« {text} » — {author}" for text, author in OTHER_QUOTES]
+    return quotes
+
+
 def pick_quote():
-    if random.random() < 0.2:
-        text, author = random.choice(OTHER_QUOTES)
-        return f"« {text} » — {author}"
-    return f"« {random.choice(EXUPERY_QUOTES)} » — Saint-Exupéry"
+    global _quote_bag
+    if not _quote_bag:
+        _quote_bag = all_quotes()
+        random.shuffle(_quote_bag)
+    return _quote_bag.pop()
 
 
 def style_level(delta_seconds):
@@ -210,6 +231,11 @@ def selftest():
     for _ in range(200):
         message = pick_quote()
         assert isinstance(message, str) and message
+    global _quote_bag
+    _quote_bag = []
+    seen = {pick_quote() for _ in range(len(all_quotes()))}
+    assert len(seen) == len(all_quotes())
+    assert not any("argent" in quote for quote in all_quotes())
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "melody.wav")
         build_melody_wav(path)
