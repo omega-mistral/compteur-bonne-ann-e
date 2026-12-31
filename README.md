@@ -4,7 +4,8 @@ Une petite app Python (tkinter, aucune dépendance) pour compter les secondes av
 
 ## Fonctionnalités
 
-- Countdown stylé jusqu'au 1er janvier, image du Petit Prince en fond (cherchée dans tes Téléchargements), ciel étoilé qui scintille et particules de poussière d'étoiles
+- Countdown stylé jusqu'au 1er janvier, image du Petit Prince en fond (cherchée dans tes Téléchargements), ciel de 140 étoiles qui scintillent et particles en forme d étincelles avec fondu de couleur
+- Effets grandioses : chiffres qui pop en grossissant avec flash d écran et couleurs arc-en-ciel, confettis en pluie et feu d artifice géant pendant la fête, texte BONNE ANNÉE qui vibre et change de couleur
 - Uniquement des citations sur le temps qui passe (Saint-Exupéry, proverbes, Berlioz), avec un style qui s'intensifie à l'approche de l'échéance : tailles et couleurs du compteur, messages en italique, particules et scintillement des étoiles de plus en plus présents, explosion à chaque changement de palier
 - Musique de Nouvel An : mélodie de boîte à musique originale générée au vol (WAV synthétisé, aucune dépendance), jouée en boucle les 10 dernières secondes et pendant la fête — sous Windows via `winsound`
 - Compteur final excitant : gros chiffres 10 → 1 avec flashs, zoom, bips et explosions de particules, 0 affiché une seconde, puis BONNE ANNÉE et feu d'artifice

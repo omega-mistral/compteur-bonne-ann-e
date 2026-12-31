@@ -23,6 +23,22 @@ FG = "#f5f0e1"
 ACCENT = "#ffd166"
 DANGER = "#ff5d5d"
 STAR_COLORS = ["#f5f0e1", "#ffd166", "#8ecae6", "#ffb4a2", "#cdb4db"]
+FINAL_COUNT_COLORS = ["#ffd166", "#ff5d5d", "#8ecae6", "#cdb4db", "#ffb4a2", "#ffffff"]
+PARTICLE_PALETTES = [
+    ["#ffffff", "#fff3b0", "#ffd166", "#8a6d1a"],
+    ["#e0f7ff", "#8ecae6", "#219ebc", "#14505e"],
+    ["#ffe5ec", "#ffb4a2", "#ff5d5d", "#7a1f1f"],
+    ["#f3e8ff", "#cdb4db", "#9d4edd", "#3c096c"],
+]
+
+
+def star_points(x, y, outer, inner, rotation, points=4):
+    coords = []
+    for i in range(points * 2):
+        angle = rotation + i * math.pi / points
+        radius = outer if i % 2 == 0 else inner
+        coords.extend([x + math.cos(angle) * radius, y + math.sin(angle) * radius])
+    return coords
 
 EXUPERY_QUOTES = [
     "Les gens n'ont plus le temps de rien kennen.",
@@ -196,23 +212,55 @@ def selftest():
 
 
 class Particle:
-    def __init__(self, x, y, vx, vy, life, color, size, gravity=0.0):
+    def __init__(self, x, y, vx, vy, life, colors, size, gravity=0.0, shape="spark"):
         self.x = x
         self.y = y
         self.vx = vx
         self.vy = vy
         self.life = life
         self.max_life = life
-        self.color = color
+        self.colors = colors
         self.size = size
         self.gravity = gravity
+        self.shape = shape
+        self.rotation = random.uniform(0, math.pi)
         self.item = None
 
     def update(self, dt):
         self.x += self.vx * dt
         self.y += self.vy * dt
         self.vy += self.gravity * dt
+        self.rotation += dt * 4
         self.life -= dt
+
+    def current_color(self):
+        ratio = 1 - self.life / self.max_life
+        index = min(int(ratio * len(self.colors)), len(self.colors) - 1)
+        return self.colors[index]
+
+    def draw(self, canvas):
+        color = self.current_color()
+        if self.shape == "confetti":
+            r = self.size * 2
+            coords = [self.x - r, self.y - r / 2, self.x + r, self.y + r / 2]
+            if self.item is None:
+                self.item = canvas.create_rectangle(*coords, fill=color)
+            else:
+                canvas.coords(self.item, *coords)
+        elif self.shape == "dot":
+            r = self.size
+            coords = [self.x - r, self.y - r, self.x + r, self.y + r]
+            if self.item is None:
+                self.item = canvas.create_oval(*coords, fill=color)
+            else:
+                canvas.coords(self.item, *coords)
+        else:
+            coords = star_points(self.x, self.y, self.size * 2.2, self.size * 0.7, self.rotation)
+            if self.item is None:
+                self.item = canvas.create_polygon(*coords, fill=color)
+            else:
+                canvas.coords(self.item, *coords)
+        canvas.itemconfig(self.item, fill=color)
 
 
 class CountdownApp:
@@ -222,8 +270,7 @@ class CountdownApp:
         root.geometry("900x600")
         root.minsize(640, 480)
         root.configure(bg=BG)
-        self.fullscreen = True
-        root.attributes("-fullscreen", True)
+        self.fullscreen = False
 
         self.target = next_new_year()
         self.real_target = self.target
@@ -243,6 +290,7 @@ class CountdownApp:
         self.title_clicks = 0
         self.last_level = None
         self.twinkle_speed = 2.0
+        self.pop_token = 0
         self.music = MusicPlayer()
 
         self.canvas = tk.Canvas(root, bg=BG, highlightthickness=0)
@@ -278,6 +326,7 @@ class CountdownApp:
         root.bind("<Escape>", self.exit_fullscreen)
         root.protocol("WM_DELETE_WINDOW", self.on_close)
 
+        self.set_fullscreen(True)
         self.set_message(pick_quote())
         self.tick()
 
@@ -308,33 +357,36 @@ class CountdownApp:
         self.stars = []
         width = max(self.root.winfo_width(), 640)
         height = max(self.root.winfo_height(), 480)
-        for _ in range(90):
+        for _ in range(140):
             x = random.uniform(0, width)
             y = random.uniform(0, height * 0.75)
             item = self.canvas.create_oval(x - 1, y - 1, x + 1, y + 1, fill=FG, tags="star")
             self.stars.append((item, random.uniform(0, math.pi * 2)))
 
-    def spawn_particle(self, x, y, vx, vy, life, color, size, gravity=0.0):
-        if self.canvas.winfo_width() <= 1:
+    def spawn_particle(self, x, y, vx, vy, life, colors, size, gravity=0.0, shape="spark"):
+        if self.canvas.winfo_width() <= 1 or len(self.particles) >= 600:
             return
-        particle = Particle(x, y, vx, vy, life, color, size, gravity)
-        particle.item = self.canvas.create_oval(
-            x - size, y - size, x + size, y + size, fill=color,
-        )
+        particle = Particle(x, y, vx, vy, life, colors, size, gravity, shape)
+        particle.draw(self.canvas)
         self.particles.append(particle)
 
     def burst(self, x, y, count=30, confetti=False):
         for _ in range(count):
             angle = random.uniform(0, math.pi * 2)
-            speed = random.uniform(40, 220)
+            speed = random.uniform(60, 320)
+            if confetti and random.random() < 0.6:
+                shape = "confetti"
+            else:
+                shape = random.choice(["spark", "spark", "dot"])
             self.spawn_particle(
                 x, y,
                 math.cos(angle) * speed,
                 math.sin(angle) * speed,
-                random.uniform(0.8, 1.8),
-                random.choice(STAR_COLORS),
-                random.uniform(1.5, 3.5),
-                gravity=120 if confetti else 40,
+                random.uniform(1.0, 2.2),
+                random.choice(PARTICLE_PALETTES),
+                random.uniform(2.0, 4.0),
+                gravity=160 if shape == "confetti" else 60,
+                shape=shape,
             )
 
     def update_particles(self, dt):
@@ -344,8 +396,7 @@ class CountdownApp:
                 self.canvas.delete(particle.item)
                 self.particles.remove(particle)
             else:
-                r = particle.size
-                self.canvas.coords(particle.item, particle.x - r, particle.y - r, particle.x + r, particle.y + r)
+                particle.draw(self.canvas)
 
     def update_stars(self):
         t = self.now_seconds()
@@ -359,19 +410,37 @@ class CountdownApp:
         self.message_label.config(font=("Helvetica", 14 + level // 2, style))
         self.twinkle_speed = 2.0 + level * 1.5
         self.set_message(pick_quote())
-        self.burst(self.root.winfo_width() // 2, self.root.winfo_height() // 2, count=10 + level * 5)
+        self.burst(self.root.winfo_width() // 2, self.root.winfo_height() // 2, count=20 + level * 10)
+        self.canvas.config(bg="#1c2440")
+        self.root.after(120, lambda: self.canvas.config(bg=BG))
 
     def on_close(self):
         self.music.stop()
         self.root.destroy()
 
+    def set_fullscreen(self, enabled):
+        self.fullscreen = enabled
+        try:
+            self.root.attributes("-fullscreen", enabled)
+        except Exception:
+            pass
+        try:
+            if enabled:
+                self.root.overrideredirect(True)
+                geometry = f"{self.root.winfo_screenwidth()}x{self.root.winfo_screenheight()}+0+0"
+                self.root.geometry(geometry)
+            else:
+                self.root.overrideredirect(False)
+                self.root.geometry("900x600")
+        except Exception:
+            pass
+
     def toggle_fullscreen(self, _event=None):
-        self.fullscreen = not self.fullscreen
-        self.root.attributes("-fullscreen", self.fullscreen)
+        self.set_fullscreen(not self.fullscreen)
 
     def exit_fullscreen(self, _event=None):
         if self.fullscreen:
-            self.toggle_fullscreen()
+            self.set_fullscreen(False)
 
     def tick(self):
         now = datetime.now()
@@ -383,18 +452,32 @@ class CountdownApp:
 
         if self.celebrating:
             if self.now_seconds() < self.zero_until:
-                self.count_label.config(text="0", fg=DANGER, font=("Helvetica", 150, "bold"))
+                self.count_label.config(text="0", fg=DANGER, font=("Helvetica", 170, "bold"))
             else:
-                self.count_label.config(text=f"BONNE ANNEE {self.real_target.year} !", fg=ACCENT, font=("Helvetica", 54, "bold"))
+                color = STAR_COLORS[int(self.now_seconds() * 2) % len(STAR_COLORS)]
+                self.count_label.config(text=f"BONNE ANNEE {self.real_target.year} !", fg=color, font=("Helvetica", 64, "bold"))
+                self.count_label.place(
+                    relx=0.5 + random.uniform(-0.008, 0.008),
+                    rely=0.42 + random.uniform(-0.015, 0.015),
+                    anchor="center",
+                )
             if self.now_seconds() >= self.celebrate_until:
                 self.end_celebration()
-            elif self.now_seconds() - self.last_firework > 0.4:
-                self.last_firework = self.now_seconds()
-                self.burst(
-                    random.uniform(60, max(self.root.winfo_width() - 60, 120)),
-                    random.uniform(60, 260),
-                    count=40, confetti=True,
-                )
+            else:
+                if self.now_seconds() - self.last_firework > 0.4:
+                    self.last_firework = self.now_seconds()
+                    self.burst(
+                        random.uniform(60, max(self.root.winfo_width() - 60, 120)),
+                        random.uniform(60, 260),
+                        count=60, confetti=True,
+                    )
+                for _ in range(2):
+                    self.spawn_particle(
+                        random.uniform(0, max(self.root.winfo_width(), 640)), -10,
+                        random.uniform(-30, 30), random.uniform(40, 120),
+                        random.uniform(3.0, 5.0), random.choice(PARTICLE_PALETTES),
+                        random.uniform(2.0, 3.5), gravity=50, shape="confetti",
+                    )
         else:
             if delta <= 10:
                 self.music.start()
@@ -412,8 +495,9 @@ class CountdownApp:
                 self.spawn_particle(
                     random.uniform(0, max(self.root.winfo_width(), 640)),
                     max(self.root.winfo_height(), 480) - 10,
-                    random.uniform(-10, 10), random.uniform(-40, -15),
-                    random.uniform(2.0, 4.0), random.choice(STAR_COLORS), 1.5,
+                    random.uniform(-15, 15), random.uniform(-50, -20),
+                    random.uniform(2.5, 5.0), random.choice(PARTICLE_PALETTES),
+                    random.uniform(1.5, 2.5), shape="spark",
                 )
             if delta <= 10 and random.random() < 0.6:
                 self.burst(
@@ -429,23 +513,43 @@ class CountdownApp:
         big = final_seconds(timedelta(seconds=delta))
         if big != self.last_big:
             self.last_big = big
+            self.pop_token += 1
+            token = self.pop_token
             if big <= 5 and big > 0:
-                size, color = 150, DANGER
+                size = 170
             elif big > 0:
-                size, color = 120, ACCENT
+                size = 140
             else:
-                size, color = 54, ACCENT
-            self.count_label.config(text=str(big), fg=color, font=("Helvetica", size, "bold"))
+                size = 54
+            color = FINAL_COUNT_COLORS[big % len(FINAL_COUNT_COLORS)]
+            self.count_label.config(text=str(big), fg=color, font=("Helvetica", size + 60, "bold"))
+            self.root.after(120, lambda: self.apply_pop_size(token, size))
+            self.root.after(60, lambda: self.flash_background(token))
             self.root.bell()
             self.burst(
                 self.root.winfo_width() // 2, self.root.winfo_height() // 2 - 40,
-                count=20 if big > 0 else 60, confetti=big == 0,
+                count=40 if big > 0 else 120, confetti=big == 0,
             )
+
+    def apply_pop_size(self, token, size):
+        if token == self.pop_token and not self.celebrating:
+            self.count_label.config(font=("Helvetica", size, "bold"))
+
+    def flash_background(self, token):
+        if token != self.pop_token:
+            return
+        self.canvas.config(bg="#1c2440")
+        self.root.after(90, lambda: self.unflash_background(token))
+
+    def unflash_background(self, token):
+        if token == self.pop_token:
+            self.canvas.config(bg=BG)
 
     def start_celebration(self):
         self.celebrating = True
         self.music.start()
         self.root.bell()
+        self.burst(self.root.winfo_width() // 2, self.root.winfo_height() // 2, count=150, confetti=True)
         if not self.fast_mode:
             self.real_target = self.target
         self.zero_until = self.now_seconds() + 1.0
@@ -462,6 +566,9 @@ class CountdownApp:
         self.zero_until = 0.0
         self.last_big = None
         self.last_level = None
+        self.pop_token += 1
+        self.canvas.config(bg=BG)
+        self.count_label.place(relx=0.5, rely=0.42, anchor="center")
         self.set_message(pick_quote())
 
     def trigger_verification(self):

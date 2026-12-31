@@ -32,6 +32,12 @@ class FakeWidget:
     def winfo_height(self):
         return 600
 
+    def winfo_screenwidth(self):
+        return 1920
+
+    def winfo_screenheight(self):
+        return 1080
+
 
 class FakeCanvas(FakeWidget):
     def __init__(self, master=None, **kwargs):
@@ -43,6 +49,14 @@ class FakeCanvas(FakeWidget):
         return self.next_id
 
     def create_image(self, *args, **kwargs):
+        self.next_id += 1
+        return self.next_id
+
+    def create_polygon(self, *args, **kwargs):
+        self.next_id += 1
+        return self.next_id
+
+    def create_rectangle(self, *args, **kwargs):
         self.next_id += 1
         return self.next_id
 
@@ -80,6 +94,9 @@ class FakeTk(FakeWidget):
         pass
 
     def attributes(self, *args):
+        pass
+
+    def overrideredirect(self, *args):
         pass
 
 
