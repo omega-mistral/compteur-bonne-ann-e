@@ -4,10 +4,13 @@ Lancement : python compte_a_rebour.py
 Auto-test de la logique (sans interface) : python compte_a_rebour.py --test
 """
 
+import array
 import math
 import os
 import random
 import sys
+import tempfile
+import wave
 from datetime import datetime, timedelta
 
 try:
@@ -21,36 +24,19 @@ ACCENT = "#ffd166"
 DANGER = "#ff5d5d"
 STAR_COLORS = ["#f5f0e1", "#ffd166", "#8ecae6", "#ffb4a2", "#cdb4db"]
 
-JOKES = [
-    "Pourquoi les developpeurs confondent-ils Noel et Halloween ? Parce que OCT 31 = DEC 25.",
-    "Il y a 10 types de personnes : celles qui comprennent le binaire, et les autres.",
-    "Pourquoi les programmeurs preferent-ils le mode sombre ? Parce que la lumiere attire les bugs.",
-    "Un request SQL entre dans un bar, voit deux autres queries et demande : « Je peux JOIN you ? »",
-    "Pourquoi le developpeur est-il devenu pauvre ? Il a utilise tout son cache.",
-    "Combien de programmeurs faut-il pour changer une ampoule ? Aucun, c'est un bug materiel.",
-    "Pourquoi les plongeurs plongent-ils toujours en arriere ? Sinon, ils tombent dans le bateau.",
-    "Mon code fonctionne parfaitement sur ma machine. Ce sont les autres machines qui sont cassees.",
-]
-
 EXUPERY_QUOTES = [
-    "On ne voit bien qu'avec le coeur. L'essentiel est invisible pour les yeux.",
-    "Tu deviens responsable pour toujours de ce que tu as apprivoise.",
-    "La perfection est atteinte, non pas quand il n'y a plus rien a ajouter, mais quand il n'y a plus rien a retirer.",
-    "Si tu m'apprivoises, nous aurons besoin l'un de l'autre.",
-    "Les etoiles sont belles, a cause d'une fleur que l'on ne voit pas.",
-    "Il faut exiger de chacun ce que chacun peut donner.",
     "Les gens n'ont plus le temps de rien kennen.",
-    "L'eau peut etre bonne pour le corps. C'est la parole qui est bonne pour l'ame.",
-    "Il est plus difficile de juger soi-meme que de juger les autres.",
-    "Dans le desert, ce qui embellit le desert, c'est qu'il cache un puits quelque part.",
+    "Il faut beaucoup de patience pour les chiffres.",
+    "Les grandes personnes aiment les chiffres.",
 ]
 
 OTHER_QUOTES = [
-    ("Rien n'est plus puissant qu'une idee dont l'heure est venue.", "Victor Hugo"),
-    ("Je pense, donc je suis.", "René Descartes"),
-    ("Au milieu de l'hiver, j'apprenais enfin qu'il y avait en moi un ete invincible.", "Albert Camus"),
-    ("Un voyage de mille lieues commence par un seul pas.", "Lao Tseu"),
-    ("Choisis un travail que tu aimes, et tu n'auras pas a travailler un seul jour de ta vie.", "Confucius"),
+    ("Le temps guérit toutes les blessures.", "Proverbe"),
+    ("Le temps, c'est de l'argent.", "Proverbe"),
+    ("Qui vivra verra.", "Proverbe"),
+    ("Le temps n'attend pas.", "Proverbe"),
+    ("Le temps est un grand maître, dit-on ; le malheur est qu'il tue ses élèves.", "Hector Berlioz"),
+    ("Il ne faut remettre au lendemain que ce que l'on peut faire le surlendemain.", "Proverbe"),
 ]
 
 
@@ -104,16 +90,78 @@ def final_seconds(delta):
 
 
 def pick_quote():
-    if random.random() < 0.08:
+    if random.random() < 0.2:
         text, author = random.choice(OTHER_QUOTES)
         return f"« {text} » — {author}"
     return f"« {random.choice(EXUPERY_QUOTES)} » — Saint-Exupéry"
 
 
-def pick_message():
-    if random.random() < 0.3:
-        return random.choice(JOKES)
-    return pick_quote()
+def style_level(delta_seconds):
+    if delta_seconds > 30 * 86400:
+        return 0
+    if delta_seconds > 7 * 86400:
+        return 1
+    if delta_seconds > 86400:
+        return 2
+    if delta_seconds > 3600:
+        return 3
+    if delta_seconds > 600:
+        return 4
+    return 5
+
+
+LEVEL_FONT_SIZES = [48, 52, 56, 60, 64, 68]
+LEVEL_COLORS = [FG, FG, "#ffe8a3", ACCENT, "#ffb347", "#ff8c42"]
+
+MELODY_NOTES = [
+    72, 76, 79, 84, 79, 76, 72, 76,
+    77, 81, 84, 81, 79, 83, 86, 83,
+    74, 77, 81, 86, 81, 77, 74, 77,
+    72, 76, 79, 84, 83, 79, 76, 72,
+]
+
+
+def build_melody_wav(path, sample_rate=22050):
+    frames = array.array("h")
+    for note in MELODY_NOTES:
+        frequency = 440.0 * 2 ** ((note - 69) / 12)
+        for i in range(int(sample_rate * 0.25)):
+            t = i / sample_rate
+            envelope = min(1.0, t / 0.01) * math.exp(-3.0 * t / 0.25)
+            sample = math.sin(2 * math.pi * frequency * t) + 0.3 * math.sin(4 * math.pi * frequency * t)
+            frames.append(int(32767 * 0.35 * envelope * sample / 1.3))
+    with wave.open(path, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        wav.writeframes(frames.tobytes())
+
+
+class MusicPlayer:
+    def __init__(self):
+        self.playing = False
+        self.path = os.path.join(tempfile.gettempdir(), "nouvel_an_melody.wav")
+        try:
+            import winsound
+            self.winsound = winsound
+            self.enabled = True
+        except ImportError:
+            self.winsound = None
+            self.enabled = False
+
+    def start(self):
+        if not self.enabled or self.playing:
+            return
+        if not os.path.exists(self.path):
+            build_melody_wav(self.path)
+        self.winsound.PlaySound(self.path, self.winsound.SND_ASYNC | self.winsound.SND_LOOP)
+        self.playing = True
+
+    def stop(self):
+        if not self.enabled or not self.playing:
+            return
+        self.winsound.PlaySound(None, self.winsound.SND_PURGE)
+        self.playing = False
 
 
 def selftest():
@@ -127,12 +175,23 @@ def selftest():
     assert final_seconds(timedelta(seconds=5)) == 5
     assert final_seconds(timedelta(seconds=0)) == 0
     assert final_seconds(timedelta(seconds=-1)) == 0
-    assert JOKES and EXUPERY_QUOTES and OTHER_QUOTES
-    assert all(isinstance(q, str) and q for q in JOKES + EXUPERY_QUOTES)
+    assert style_level(40 * 86400) == 0
+    assert style_level(10 * 86400) == 1
+    assert style_level(2 * 86400) == 2
+    assert style_level(7200) == 3
+    assert style_level(700) == 4
+    assert style_level(50) == 5
+    assert EXUPERY_QUOTES and OTHER_QUOTES
+    assert all(isinstance(q, str) and q for q in EXUPERY_QUOTES)
     assert all(text and author for text, author in OTHER_QUOTES)
     for _ in range(200):
-        message = pick_message()
+        message = pick_quote()
         assert isinstance(message, str) and message
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "melody.wav")
+        build_melody_wav(path)
+        with wave.open(path) as wav:
+            assert wav.getnframes() > 10000
     print("Tous les tests passent. Aucun bug detected (promis).")
 
 
@@ -179,6 +238,9 @@ class CountdownApp:
         self.typed = ""
         self.konami_buffer = []
         self.title_clicks = 0
+        self.last_level = None
+        self.twinkle_speed = 2.0
+        self.music = MusicPlayer()
 
         self.canvas = tk.Canvas(root, bg=BG, highlightthickness=0)
         self.canvas.place(x=0, y=0, relwidth=1, relheight=1)
@@ -209,6 +271,7 @@ class CountdownApp:
 
         root.bind("<Key>", self.on_key)
         root.bind("<Configure>", self.on_resize)
+        root.protocol("WM_DELETE_WINDOW", self.on_close)
 
         self.set_message(pick_quote())
         self.tick()
@@ -282,8 +345,20 @@ class CountdownApp:
     def update_stars(self):
         t = self.now_seconds()
         for item, phase in self.stars:
-            color = FG if math.sin(t * 2 + phase) > 0 else "#3a4670"
+            color = FG if math.sin(t * self.twinkle_speed + phase) > 0 else "#3a4670"
             self.canvas.itemconfig(item, fill=color)
+
+    def apply_style_level(self, level):
+        self.count_label.config(font=("Helvetica", LEVEL_FONT_SIZES[level], "bold"), fg=LEVEL_COLORS[level])
+        style = "italic" if level >= 3 else "normal"
+        self.message_label.config(font=("Helvetica", 14 + level // 2, style))
+        self.twinkle_speed = 2.0 + level * 1.5
+        self.set_message(pick_quote())
+        self.burst(self.root.winfo_width() // 2, self.root.winfo_height() // 2, count=10 + level * 5)
+
+    def on_close(self):
+        self.music.stop()
+        self.root.destroy()
 
     def tick(self):
         now = datetime.now()
@@ -307,19 +382,20 @@ class CountdownApp:
                     random.uniform(60, 260),
                     count=40, confetti=True,
                 )
-                self.root.bell()
         else:
             if delta <= 10:
+                self.music.start()
                 self.update_final_count(delta)
             else:
-                self.count_label.config(
-                    text=format_countdown(timedelta(seconds=delta)),
-                    fg=FG, font=("Helvetica", 48, "bold"),
-                )
+                level = style_level(delta)
+                if level != self.last_level:
+                    self.last_level = level
+                    self.apply_style_level(level)
+                self.count_label.config(text=format_countdown(timedelta(seconds=delta)))
                 self.last_big = None
             if self.now_seconds() - self.last_message_at > 12:
-                self.set_message(pick_message())
-            if random.random() < 0.3:
+                self.set_message(pick_quote())
+            if random.random() < 0.1 + 0.12 * (self.last_level or 0):
                 self.spawn_particle(
                     random.uniform(0, max(self.root.winfo_width(), 640)),
                     max(self.root.winfo_height(), 480) - 10,
@@ -355,6 +431,8 @@ class CountdownApp:
 
     def start_celebration(self):
         self.celebrating = True
+        self.music.start()
+        self.root.bell()
         if not self.fast_mode:
             self.real_target = self.target
         self.zero_until = self.now_seconds() + 1.0
@@ -365,10 +443,12 @@ class CountdownApp:
     def end_celebration(self):
         self.celebrating = False
         self.fast_mode = False
+        self.music.stop()
         self.target = next_new_year()
         self.real_target = self.target
         self.zero_until = 0.0
         self.last_big = None
+        self.last_level = None
         self.set_message(pick_quote())
 
     def on_hidden_button(self, _event):

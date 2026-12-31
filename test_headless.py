@@ -76,6 +76,9 @@ class FakeTk(FakeWidget):
     def bell(self):
         self.bells += 1
 
+    def protocol(self, *args):
+        pass
+
 
 class FakeToplevel(FakeWidget):
     def title(self, *args):
@@ -117,6 +120,8 @@ def main():
     root = FakeTk()
     app = app_module.CountdownApp(root)
     app.make_stars()
+    app.music.start()
+    app.music.stop()
 
     assert "j" in app.count_label.kwargs["text"], app.count_label.kwargs
     assert not app.celebrating
