@@ -160,6 +160,15 @@ def main():
     assert not app.fast_mode
     assert app.target == real_datetime(2026, 1, 1)
 
+    for keysym in ["Up", "Down", "Up", "Down"]:
+        app.on_key(types.SimpleNamespace(keysym=keysym, char=""))
+    assert app.fast_mode
+    advance(app, 7)
+    assert app.celebrating
+    app.on_hidden_button(None)
+    assert not app.celebrating
+    assert not app.fast_mode
+
     for keysym in app_module.KONAMI:
         app.on_key(types.SimpleNamespace(keysym=keysym, char=""))
     assert "Konami" in app.message_label.kwargs["text"]

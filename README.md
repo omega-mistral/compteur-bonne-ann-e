@@ -8,7 +8,7 @@ Une petite app Python (tkinter, aucune dépendance) pour compter les secondes av
 - Uniquement des citations sur le temps qui passe (Saint-Exupéry, proverbes, Berlioz), avec un style qui s'intensifie à l'approche de l'échéance : tailles et couleurs du compteur, messages en italique, particules et scintillement des étoiles de plus en plus présents, explosion à chaque changement de palier
 - Musique de Nouvel An : mélodie de boîte à musique originale générée au vol (WAV synthétisé, aucune dépendance), jouée en boucle les 10 dernières secondes et pendant la fête — sous Windows via `winsound`
 - Compteur final excitant : gros chiffres 10 → 1 avec flashs, zoom, bips et explosions de particules, 0 affiché une seconde, puis BONNE ANNÉE et feu d'artifice
-- Un bouton caché (un point quasi invisible en bas à droite) pour basculer en mode ultra-rapide : saute à T-6s pour vérifier le dernier seconde sans bug, reclique pour restaurer
+- Vérification anti-bug en mode ultra-rapide (saute à T-6s pour tester le dernier seconde) : **bouton caché** en bas à droite **ou** touches **Haut, Bas, Haut, Bas** ; reclique ou refais la séquence pour restaurer
 - Des easter eggs partout : code Konami, et d'autres qui ne demandent qu'à être découverts
 
 ## Lancement

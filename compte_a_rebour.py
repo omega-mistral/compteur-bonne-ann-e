@@ -237,6 +237,7 @@ class CountdownApp:
         self.background_item = None
         self.typed = ""
         self.konami_buffer = []
+        self.arrow_buffer = []
         self.title_clicks = 0
         self.last_level = None
         self.twinkle_speed = 2.0
@@ -451,14 +452,17 @@ class CountdownApp:
         self.last_level = None
         self.set_message(pick_quote())
 
-    def on_hidden_button(self, _event):
+    def trigger_verification(self):
         if self.celebrating:
             if self.fast_mode:
                 self.end_celebration()
             return
         self.target = datetime.now() + timedelta(seconds=6)
         self.fast_mode = True
-        self.set_message("Mode ultra-rapide : 6 secondes pour verifier le dernier seconde, sans bug.")
+        self.set_message("Verification anti-bug : mode ultra-rapide (6 secondes). Refais Haut-Bas-Haut-Bas pour restaurer.")
+
+    def on_hidden_button(self, _event):
+        self.trigger_verification()
 
     def on_title_click(self, _event):
         self.title_clicks += 1
@@ -468,6 +472,10 @@ class CountdownApp:
 
     def on_key(self, event):
         keysym = event.keysym
+        self.arrow_buffer = (self.arrow_buffer + [keysym])[-4:]
+        if self.arrow_buffer == ["Up", "Down", "Up", "Down"]:
+            self.arrow_buffer = []
+            self.trigger_verification()
         self.konami_buffer = (self.konami_buffer + [keysym])[-len(KONAMI):]
         if self.konami_buffer == KONAMI:
             self.konami_buffer = []
