@@ -188,7 +188,8 @@ class CountdownApp:
         self.tick()
 
     def load_prince_image(self):
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "petit_prince.png")
+        base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+        path = os.path.join(base, "petit_prince.png")
         if not os.path.exists(path):
             return None
         try:

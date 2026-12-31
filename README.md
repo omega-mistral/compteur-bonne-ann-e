@@ -18,6 +18,20 @@ python compte_a_rebour.py
 
 Garde `petit_prince.png` à côté du script pour la popup du renard.
 
+## Générer un .exe Windows
+
+Le plus simple : la PR active le workflow **Build EXE Windows** (GitHub Actions, runner Windows).
+Après fusion sur `main`, le workflow compile l'app avec PyInstaller et publie `compte_a_rebour.exe`
+en artifact téléchargeable depuis l'onglet **Actions** du repository.
+
+Pour builder toi-même sur ton PC Windows :
+
+```bat
+build_exe.bat
+```
+
+L'exe se trouve ensuite dans `dist\compte_a_rebour.exe` (fichier unique, image incluse).
+
 ## Tests
 
 La logique est testable sans écran :

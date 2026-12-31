@@ -1,0 +1,28 @@
+name: Build EXE Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - compte_a_rebour.py
+      - petit_prince.png
+      - .github/workflows/build-exe.yml
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer PyInstaller
+        run: pip install pyinstaller
+      - name: Compiler l'exe
+        run: pyinstaller --onefile --windowed --name compte_a_rebour --add-data "petit_prince.png;." compte_a_rebour.py
+      - name: Uploader l'exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: compte-a-rebour-exe
+          path: dist/compte_a_rebour.exe
